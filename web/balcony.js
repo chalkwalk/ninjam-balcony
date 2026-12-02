@@ -41,9 +41,9 @@
     $('gcal').href = Schedule.googleLink(j, schedule, title, here.href);
   }
 
-  // ---- Banner: shown while nobody is playing ---------------------------
+  // ---- Banner: the room is open and nobody is playing yet, or any more --
   // The organisers set it by writing a text file on the server; no file, no
-  // banner. It never shows over a room with players in it.
+  // banner. A closed room has the next-jam view instead.
   async function renderBanner(nobodyPlaying) {
     let text = '';
     if (bannerUrl && nobodyPlaying) {
@@ -72,7 +72,7 @@
       if (open && !wasOpen) show('join');
       if (!open) { show($('ended').hidden ? 'closed' : 'ended'); renderClosed(); }
     }
-    renderBanner(!open || !s.players);
+    renderBanner(open && !s.players);
     pollTimer = setTimeout(pollStatus, open ? 30000 : 60000);
   }
 

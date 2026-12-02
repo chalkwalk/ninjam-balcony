@@ -48,8 +48,10 @@ an auto-refresh every 15 minutes -- polling a status is cheaper and lets someone
 waiting at 5:58 in on time).
 
 **The banner** (owner, 2026-12-01). One line the organisers set by writing a
-text file on the server (`/banner.txt`, outside the bot), shown whenever the room
-is closed or has no players, and never over a room with someone playing: "The
+text file on the server (`/banner.txt`, outside the bot), shown only while the
+room is open with no players -- before the first arrives and after the last
+leaves, the half hours of padding either side of the jam; a closed room has its
+own view and no banner: "The
 improv starts at 6pm: people will join soon" from 17:00 on the day, "The improv
 has ended: please consider participating, or listening, next month" from 19:00.
 Timers on the VM set it (`deploy/README.md`).

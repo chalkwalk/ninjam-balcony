@@ -13,7 +13,7 @@ ninjam.chalkwalkmusic.com {
 		reverse_proxy 127.0.0.1:8080
 	}
 	# The organisers' banner, written by improv-schedule on the VM; absent
-	# means no banner. Outside the bot, so it shows while the room is closed.
+	# means no banner. The page shows it while the room is open and empty.
 	handle /banner.txt {
 		root * /var/lib/improv
 		header Cache-Control no-store

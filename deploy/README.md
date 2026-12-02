@@ -52,8 +52,10 @@ Since 2026-12-01 the improv day runs on timers on the VM (`improv-schedule` and
 and the room closes at 20:30.
 
 The banner is `/var/lib/improv/banner.txt`, which Caddy serves as `/banner.txt`
-outside the bot; no file, no banner. The page shows it whenever the room is closed
-or `/status` reports no players, and never over a room with someone playing. The
+outside the bot; no file, no banner. The page shows it only while the room is open
+and `/status` reports no players: before the first player arrives (17:30-18:00)
+and after the last one leaves (about 20:00-20:30). A closed room shows the next-jam
+view instead, never the banner. The
 page's `data-schedule-rollover="60"` makes the closed view offer next month's jam
 from 19:00 on the day, while the calendar invite still says 18:00-20:00.
 
