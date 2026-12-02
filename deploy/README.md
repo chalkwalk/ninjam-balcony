@@ -59,6 +59,12 @@ view instead, never the banner. The
 page's `data-schedule-rollover="60"` makes the closed view offer next month's jam
 from 19:00 on the day, while the calendar invite still says 18:00-20:00.
 
+The bot logs `listener joined: NAME` and `listener left: NAME` to its journal as
+they happen. At 20:30 the close step runs `balcony-listeners` (with the VM's ops
+files) over that day's journal and keeps the result in
+`/var/lib/improv/listeners/<date>.txt`: each name, minutes listened, visits, and the
+most at once.
+
 ## Steps
 
 1. **The libraries** are pushed and pinned; the balcony builds from its submodules.
