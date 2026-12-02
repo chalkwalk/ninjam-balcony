@@ -33,7 +33,7 @@ ArchiveInterval toneInterval(int bpm, int bpi, double amp, long &t) {
 
 struct Running {
   std::atomic<bool> stop{false};
-  std::vector<std::string> toRoom;
+  std::vector<std::string> toRoom, log;
   std::mutex m;
   std::unique_ptr<Balcony> b;
   std::thread loop, feed;
@@ -45,6 +45,10 @@ struct Running {
     c.toRoom = [this](const std::string &s) {
       std::lock_guard<std::mutex> g(m);
       toRoom.push_back(s);
+    };
+    c.log = [this](const std::string &s) {
+      std::lock_guard<std::mutex> g(m);
+      log.push_back(s);
     };
     b = std::make_unique<Balcony>(c);
     REQUIRE(b->listen(nullptr));
@@ -60,6 +64,18 @@ struct Running {
     stop = true;
     feed.join();
     loop.join();
+  }
+  bool logged(const std::string &line) {
+    for (int i = 0; i < 300; ++i) {
+      {
+        std::lock_guard<std::mutex> g(m);
+        for (auto &s : log)
+          if (s == line)
+            return true;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return false;
   }
   bool roomHeard(const std::string &needle) {
     std::lock_guard<std::mutex> g(m);
@@ -206,4 +222,21 @@ TEST_CASE("an admin's kick closes that listener's stream and says so", "[balcony
   REQUIRE(again.open(r.b->port()));
   again.sendText(R"({"t":"hello","name":"Alice"})");
   CHECK(recvUntil(again, "\"why\":\"blocked\""));
+}
+
+TEST_CASE("each listener's arrival and departure is logged by name, at once", "[balcony]") {
+  Running r;
+  {
+    Client a, b;
+    REQUIRE(a.open(r.b->port()));
+    a.sendText(R"({"t":"hello","name":"Alice"})");
+    CHECK(recvUntil(a, "welcome"));
+    REQUIRE(b.open(r.b->port()));
+    b.sendText(R"({"t":"hello","name":"Alice"})");
+    CHECK(recvUntil(b, "name-taken"));
+    CHECK(r.logged("listener joined: Alice"));
+  }
+  CHECK(r.logged("listener left: Alice"));
+  std::lock_guard<std::mutex> g(r.m);
+  CHECK(r.log.size() == 2);  // the refused hello is not a listener
 }

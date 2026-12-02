@@ -188,6 +188,8 @@ void Balcony::onOpen(int) {}
 void Balcony::onClose(int id) {
   welcomed_.erase(id);
   if (listeners_.has(id)) {
+    if (cfg_.log)
+      cfg_.log("listener left: " + listeners_.name(id));
     listeners_.leave(id);
     for (int other : welcomed_)
       sendRoom(other);
@@ -222,6 +224,8 @@ void Balcony::onText(int id, const std::string &text) {
       return;  // they may try another name
     }
     welcomed_.insert(id);
+    if (cfg_.log)
+      cfg_.log("listener joined: " + listeners_.name(id));
     server_.sendText(id, "{\"t\":\"welcome\",\"you\":" + json::quote(m["name"]) +
                              ",\"bpm\":" + std::to_string(bpm_) + ",\"bpi\":" +
                              std::to_string(bpi_) + ",\"sampleRate\":48000}");

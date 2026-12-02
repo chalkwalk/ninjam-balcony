@@ -112,6 +112,8 @@ int main(int argc, char **argv) {
   else
     cfg.toRoom = [](const std::string &line) { std::printf("[to room] %s\n", line.c_str()); };
 
+  cfg.log = [](const std::string &line) { std::fprintf(stderr, "%s\n", line.c_str()); };
+
   Balcony balcony(cfg);
   std::string err;
   if (!balcony.listen(&err)) {

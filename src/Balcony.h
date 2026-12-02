@@ -41,6 +41,10 @@ public:
     size_t maxPendingBytes = 512 * 1024;  // a listener this far behind is dropped
     // Said to the room through `toRoom`, and to the listeners.
     std::function<void(const std::string &)> toRoom;
+    // The operator's log (the journal on the VM): "listener joined: NAME" and
+    // "listener left: NAME" as they happen, one per line, so a jam's listeners
+    // and how long each stayed can be read back afterwards.
+    std::function<void(const std::string &)> log;
     // Whether /status says open from the start. Replay is open at once; the
     // live room only once the bot is in it (DESIGN §7.1), via `setOpen`.
     bool openAtStart = true;
