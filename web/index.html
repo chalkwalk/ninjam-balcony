@@ -15,14 +15,19 @@
       data-schedule-nth="1"
       data-schedule-hour="18"
       data-schedule-minutes="120"
+      data-schedule-rollover="60"
       data-schedule-tz="America/Los_Angeles"
       data-ws-path="ws"
-      data-status-path="status">
+      data-status-path="status"
+      data-banner-path="banner.txt">
 <main>
   <header>
     <h1 id="title">Ninjam balcony</h1>
     <p class="tagline">Listen to the jam and talk to the band, from your browser.</p>
   </header>
+
+  <!-- The organisers' word, while nobody is playing: banner.txt beside the page. -->
+  <p id="banner" class="banner" role="status" hidden></p>
 
   <!-- Between jams: when the next one is. -->
   <section id="closed" aria-labelledby="closed-heading">

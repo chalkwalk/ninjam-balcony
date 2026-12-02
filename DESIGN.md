@@ -39,12 +39,20 @@ content** and nothing else -- no chat, no names, nothing that talks to the bot.
 **Room closed.** A static page: no jam right now; the next one is <date and
 time in the visitor's own time zone>, computed in the page (first Wednesday of
 the month, 18:00 America/Los_Angeles) so it never needs editing and rolls over
-the moment a jam passes. Two ways to keep it: an `.ics` download with a monthly
+to next month an hour into the jam (owner, 2026-12-01: by 19:00 an empty room
+means it is over, so the page offers the next one). Two ways to keep it: an `.ics` download with a monthly
 RRULE (`FREQ=MONTHLY;BYDAY=1WE`, 18:00 Pacific) and a Google Calendar link. The
 page polls a tiny status endpoint about once a minute and switches to the
 listener view by itself when the room opens **(my call;** the owner asked for
 an auto-refresh every 15 minutes -- polling a status is cheaper and lets someone
 waiting at 5:58 in on time).
+
+**The banner** (owner, 2026-12-01). One line the organisers set by writing a
+text file on the server (`/banner.txt`, outside the bot), shown whenever the room
+is closed or has no players, and never over a room with someone playing: "The
+improv starts at 6pm: people will join soon" from 17:00 on the day, "The improv
+has ended: please consider participating, or listening, next month" from 19:00.
+Timers on the VM set it (`deploy/README.md`).
 
 **Room open.** Type a name (unique among current web listeners; a duplicate is
 asked to choose another, **my call**), then:

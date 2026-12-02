@@ -31,7 +31,10 @@
   }
 
   // The next jam that has not yet ENDED, as {start, end, y, m, d} (ms, UTC).
+  // `s.rollover` (minutes after the start, default the whole jam) is when the
+  // page stops offering this one and offers next month's instead.
   function nextJam(now, s) {
+    const rollover = (s.rollover > 0 ? s.rollover : s.minutes) * 60000;
     const today = new Date(now);
     let y = today.getUTCFullYear(), m = today.getUTCMonth() - 1;
     for (let k = 0; k < 15; k++, m++) {
@@ -40,7 +43,7 @@
       const d = nthWeekday(y, m, s.weekday, s.nth);
       const start = zonedToUtc(y, m, d, s.hour, 0, s.zone);
       const end = start + s.minutes * 60000;
-      if (end > now) return { start, end, y, m, d };
+      if (start + rollover > now) return { start, end, y, m, d };
     }
     return null;
   }

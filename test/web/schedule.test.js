@@ -29,6 +29,16 @@ test('the next jam rolls over when one ends, not when it starts', () => {
   assert.strictEqual(S.nextJam(nov + 121 * 60e3, room).start, dec);
 });
 
+test('a rollover earlier than the end moves the invite to next month sooner', () => {
+  const r = { ...room, rollover: 60 };
+  const dec = S.zonedToUtc(2026, 11, 2, 18, 0, room.zone);
+  const jan = S.zonedToUtc(2027, 0, 6, 18, 0, room.zone);
+  assert.strictEqual(S.nextJam(dec + 59 * 60e3, r).start, dec);
+  assert.strictEqual(S.nextJam(dec + 61 * 60e3, r).start, jan);
+  // The event itself keeps its length: the invite still ends at 20:00.
+  assert.strictEqual(S.nextJam(dec - 1, r).end, dec + 120 * 60e3);
+});
+
 test('across a year end', () => {
   const late = Date.UTC(2026, 11, 20);
   const j = S.nextJam(late, room);

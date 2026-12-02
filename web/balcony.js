@@ -7,11 +7,12 @@
   const schedule = {
     weekday: +body.dataset.scheduleWeekday, nth: +body.dataset.scheduleNth,
     hour: +body.dataset.scheduleHour, minutes: +body.dataset.scheduleMinutes,
-    zone: body.dataset.scheduleTz,
+    zone: body.dataset.scheduleTz, rollover: +body.dataset.scheduleRollover,
   };
   const title = body.dataset.roomTitle;
   const here = new URL('.', location.href);
   const statusUrl = new URL(body.dataset.statusPath, here);
+  const bannerUrl = body.dataset.bannerPath ? new URL(body.dataset.bannerPath, here) : null;
   const wsUrl = new URL(body.dataset.wsPath, here);
   wsUrl.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 
@@ -40,6 +41,21 @@
     $('gcal').href = Schedule.googleLink(j, schedule, title, here.href);
   }
 
+  // ---- Banner: shown while nobody is playing ---------------------------
+  // The organisers set it by writing a text file on the server; no file, no
+  // banner. It never shows over a room with players in it.
+  async function renderBanner(nobodyPlaying) {
+    let text = '';
+    if (bannerUrl && nobodyPlaying) {
+      try {
+        const r = await fetch(bannerUrl, { cache: 'no-store' });
+        if (r.ok) text = (await r.text()).trim();
+      } catch (e) { /* no banner */ }
+    }
+    if ($('banner').textContent !== text) $('banner').textContent = text;
+    $('banner').hidden = !text;
+  }
+
   // ---- Status: is the room open ----------------------------------------
   let open = false;
   let pollTimer = null;
@@ -56,6 +72,7 @@
       if (open && !wasOpen) show('join');
       if (!open) { show($('ended').hidden ? 'closed' : 'ended'); renderClosed(); }
     }
+    renderBanner(!open || !s.players);
     pollTimer = setTimeout(pollStatus, open ? 30000 : 60000);
   }
 

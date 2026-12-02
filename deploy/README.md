@@ -28,7 +28,7 @@ changed `deploy/balcony.service` or `Caddyfile` is copied to its place by hand
 |---|---|---|
 | `balcony.service` | `/etc/systemd/system/` | The bot, up and down with `ninjam.service` |
 | `balcony.env.example` | `/etc/ninjam/balcony.env` (0600) | The bot's password and the admins |
-| `Caddyfile` | `/etc/caddy/Caddyfile` | HTTPS, the page, and "closed" when the bot is down |
+| `Caddyfile` | `/etc/caddy/Caddyfile` | HTTPS, the page, the banner, and "closed" when the bot is down |
 
 ## How it fits the room
 
@@ -42,6 +42,20 @@ sends the balcony away, it exits and stays down until the room is next opened.
 Caddy runs all the time. Between jams it serves the page, and `/status`
 answers `{"open":false}` because the bot is not there to answer; the page
 works out the next jam by itself.
+
+## The banner, and the room opening by itself
+
+Since 2026-12-01 the improv day runs on timers on the VM (`improv-schedule` and
+`improv-*.timer`, kept with the VM's other ops files in the owner's site repository,
+`ops/ninjam-vm/`): on the first Wednesday, Pacific time, the banner reads "starts at
+6pm" from 17:00, the room opens at 17:30, the banner reads "has ended" from 19:00,
+and the room closes at 20:30.
+
+The banner is `/var/lib/improv/banner.txt`, which Caddy serves as `/banner.txt`
+outside the bot; no file, no banner. The page shows it whenever the room is closed
+or `/status` reports no players, and never over a room with someone playing. The
+page's `data-schedule-rollover="60"` makes the closed view offer next month's jam
+from 19:00 on the day, while the calendar invite still says 18:00-20:00.
 
 ## Steps
 
